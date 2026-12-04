@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.12
+
+* GIF animation and wigglegram templates save the GIF as the final picture, without a companion JPEG.
+  The preview command uses the same output behavior. Pibooth-gallery creates a first-frame GIF thumbnail.
+
 ## 0.1.11
 
 * Fix: pibooth 3 crashed ("Oops, something went wrong") when a template was chosen, because `win.update()` now takes
