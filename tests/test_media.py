@@ -5,6 +5,7 @@ from PIL import Image, ImageSequence
 
 from pibooth_media_templates.model import load_templates
 from pibooth_media_templates import media
+from pibooth_media_templates.cli import main
 from conftest import make_photo
 
 
@@ -30,6 +31,21 @@ def test_animation_webp(examples, photos, tmp_path):
     path = media.generate_media(tpl, photos, str(tmp_path / 'anim'))
     assert path.endswith('.webp')
     with Image.open(path) as image:
+        assert image.n_frames == 6
+
+
+def test_gif_preview_saves_only_the_animation(examples, photos, tmp_path):
+    template = get(examples, 'Bounce')
+    inputs = []
+    for index, photo in enumerate(photos):
+        path = tmp_path / f'input-{index}.jpg'
+        photo.save(path)
+        inputs.append(str(path))
+    output = tmp_path / 'preview'
+    assert main(['preview', template.source, *inputs, '-o', str(output)]) == 0
+    gif, = output.iterdir()
+    assert gif.suffix == '.gif'
+    with Image.open(gif) as image:
         assert image.n_frames == 6
 
 

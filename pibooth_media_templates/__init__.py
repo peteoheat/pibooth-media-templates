@@ -41,7 +41,7 @@ if pibooth is not None:
 
 from .model import load_templates, MULTI_FRAME_TYPES, TemplateError  # noqa: F401
 from .render import BackgroundReplacer, MediaTemplateFactory, default_context, parse_paper
-from .media import generate_media, media_frames, frame_delay, media_stem
+from .media import generate_media, media_frames, frame_delay, media_stem, outputs_gif
 from .ui import TemplateBar
 from .examples import write_examples
 
@@ -73,6 +73,8 @@ class Controller(object):
         self.bar = None
         self.replacer = None
         self.app = None
+        self.picture_filename_property = None
+        self.gif_capture_date = None
         self.threads = []
         self.player = None        # Player of the last animated picture
         self.forgotten = False
@@ -295,6 +297,21 @@ def pibooth_startup(cfg, app):
         LOGGER.warning("Media templates: no usable template in '%s', pibooth keeps its own layouts", folder)
         return
     CTRL.templates = templates
+    if any(outputs_gif(template) for template in templates):
+        # The core uses this read-only property both to save and to forget a capture.
+        # Select the extension before the core save so exit hooks see the correct file.
+        app_type = type(app)
+        original = getattr(app_type, 'picture_filename', None)
+        if isinstance(original, property) and CTRL.picture_filename_property is None:
+            CTRL.picture_filename_property = original
+
+            def picture_filename(instance):
+                filename = original.__get__(instance)
+                if instance is CTRL.app and instance.capture_date == CTRL.gif_capture_date:
+                    return media_stem(filename) + '.gif'
+                return filename
+
+            app_type.picture_filename = original.getter(picture_filename)
     try:
         CTRL.paper = parse_paper(cfg.get(SECTION, 'print_size'), cfg.getint(SECTION, 'print_dpi'),
                                  cfg.get(SECTION, 'print_fit'))
@@ -414,6 +431,7 @@ def pibooth_setup_picture_factory(factory):
     if len(images) != template.captures:
         return None  # pibooth's per-capture animation frames: leave them to the default factory
     CTRL.last_factory = MediaTemplateFactory(template, images, CTRL.replacer, CTRL.context(), CTRL.paper)
+    CTRL.gif_capture_date = CTRL.app.capture_date if outputs_gif(template) else None
     return CTRL.last_factory
 
 
@@ -423,11 +441,13 @@ def state_processing_exit(cfg, app, win):
     CTRL.player = None
     if factory is None or factory.processed is None or factory.template.type not in MULTI_FRAME_TYPES:
         return
-    frames = media_frames(factory.template, factory.processed)
+    frames = factory.saved_frames or media_frames(factory.template, factory.processed)
     if len(frames) > 1:
         CTRL.player = Player(app.previous_picture, Player.fit(frames, win.surface.get_size()),
                              frame_delay(factory.template))
         app.previous_animated = CTRL.player.cycle
+    if outputs_gif(factory.template):
+        return  # Already saved by the picture factory, before other plugins run.
     folders = cfg.gettuple('GENERAL', 'directory', 'path')
     stems = [media_stem(osp.join(folder, app.picture_filename)) for folder in folders]
     thread = threading.Thread(target=_write_media, args=(factory.template, factory.processed, stems, frames),
@@ -495,3 +515,6 @@ def state_failsafe_enter():
 def pibooth_cleanup():
     for thread in CTRL.threads:
         thread.join(timeout=30)
+    if CTRL.picture_filename_property is not None:
+        type(CTRL.app).picture_filename = CTRL.picture_filename_property
+        CTRL.picture_filename_property = None

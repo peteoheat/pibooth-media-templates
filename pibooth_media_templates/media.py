@@ -2,9 +2,7 @@
 """Animation, wigglegram and video outputs built from the processed captures.
 
 pibooth captures stills, so every output here is assembled from them. The
-final still picture that pibooth shows and prints comes from ``render.py``;
-the files written here sit next to it, sharing its name:
-``2026-10-27-14-03-11_pibooth.jpg`` -> ``2026-10-27-14-03-11_pibooth.gif``.
+GIFs are the primary output. WebP and video files sit next to the still.
 """
 
 import os.path as osp
@@ -26,6 +24,11 @@ except ImportError:  # Wigglegram alignment and the fallback video writer need O
 LOGGER = logging.getLogger("pibooth-media-templates")
 
 DEFAULT_SIZE = {'animation': 800, 'wigglegram': 800, 'video': 1280}
+
+
+def outputs_gif(template):
+    return (template.type in ('animation', 'wigglegram')
+            and str(template.media.get('format', 'gif')).lower() == 'gif')
 
 
 def _scaled(image, long_side):
@@ -216,7 +219,7 @@ def frame_delay(template):
 
 
 def generate_media(template, processed, stem, frames=None):
-    """Create the extra file of an animation, wigglegram or video template.
+    """Write the media file of an animation, wigglegram or video template.
 
     :param stem: output path without extension
     :param frames: result of ``media_frames`` if already computed

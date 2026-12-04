@@ -1,6 +1,7 @@
 """Exercises the plugin through pibooth's real hook specs and config parser."""
 
 import os.path as osp
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -18,6 +19,12 @@ from pibooth.pictures.factory import PilPictureFactory  # noqa: E402
 import pibooth_media_templates as plugin  # noqa: E402
 from pibooth_media_templates.ui import compute_layout  # noqa: E402
 from conftest import make_photo  # noqa: E402
+
+
+class BoothApp(SimpleNamespace):
+    @property
+    def picture_filename(self):
+        return self.capture_date + '_pibooth.jpg'
 
 
 @pytest.fixture
@@ -39,9 +46,9 @@ def booth(tmp_path):
 
     pygame.init()
     win = SimpleNamespace(surface=pygame.display.set_mode((1000, 600)), update=lambda: None)
-    app = SimpleNamespace(capture_choices=(4, 1), capture_nbr=None, capture_date='2026-10-27-14-03-11',
-                          picture_filename='2026-10-27-14-03-11_pibooth.jpg', previous_picture=None,
-                          previous_animated=None, previous_picture_file=None, count=SimpleNamespace(taken=0))
+    app = BoothApp(capture_choices=(4, 1), capture_nbr=None, capture_date='2026-10-27-14-03-11',
+                   previous_picture=None, previous_animated=None, previous_picture_file=None,
+                   count=SimpleNamespace(taken=0))
     plugin.CTRL.__init__()
     pm.hook.pibooth_reset(cfg=cfg, hard=False)  # writes the examples
     pm.hook.pibooth_startup(cfg=cfg, app=app)
@@ -132,15 +139,17 @@ def test_pibooths_per_capture_animation_frames_use_the_default_factory(booth):
     assert not isinstance(build(booth, 1), plugin.MediaTemplateFactory)
 
 
-def test_animation_template_writes_its_gif_next_to_the_picture(booth):
+def test_animation_template_saves_gif_as_the_final_picture(booth):
     pick(booth, 'Bounce')
-    factory = build(booth, 4)
-    factory.build()
+    captures = [make_photo(shade=i * 10) for i in range(4)]
+    booth.app.camera = SimpleNamespace(get_captures=lambda: captures)
+    booth.hook.state_processing_do(cfg=booth.cfg, app=booth.app, win=booth.win, events=[])
+    folder = booth.tmp / 'pictures'
+    gif = folder / '2026-10-27-14-03-11_pibooth.gif'
+    assert Path(booth.app.previous_picture_file) == gif
+    assert list(folder.glob('*.*')) == [gif]
     booth.hook.state_processing_exit(cfg=booth.cfg, app=booth.app, win=booth.win)
-    for thread in plugin.CTRL.threads:
-        thread.join(30)
-    gif = booth.tmp / 'pictures' / '2026-10-27-14-03-11_pibooth.gif'
-    assert gif.exists()
+    assert plugin.CTRL.threads == []
     with Image.open(gif) as image:
         assert image.n_frames == 6
 

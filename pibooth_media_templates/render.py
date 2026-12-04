@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Turn captures into the final still picture of a template."""
 
+import os.path as osp
 import re
 import threading
 import logging
@@ -458,18 +459,28 @@ class MediaTemplateFactory(object):
         self.replacer = replacer
         self.context = context
         self.processed = None
+        self.saved_frames = None
         self._final = None
         self._margin = 0
         self._texts = []  # pibooth's footer texts, pushed by add_text()
 
     def build(self, rebuild=False):
         if self._final is None or rebuild:
+            self.saved_frames = None
             self._final, self.processed = render(self.template, self._images, self.replacer, self.context,
                                                  self._texts, self.paper)
         return self._final
 
     def save(self, path):
         image = self.build()
+        if osp.splitext(path)[1].lower() == '.gif':
+            from .media import generate_media, media_frames, media_stem, outputs_gif
+
+            if outputs_gif(self.template):
+                if self.saved_frames is None:
+                    self.saved_frames = media_frames(self.template, self.processed)
+                generate_media(self.template, self.processed, media_stem(path), self.saved_frames)
+                return image
         if self.paper is not None:  # the dpi tells the printer driver the picture's physical size
             image.save(path, quality=95, dpi=(self.paper.dpi, self.paper.dpi))
         else:

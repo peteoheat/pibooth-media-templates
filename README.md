@@ -83,8 +83,7 @@ the overlay stays lined up with the photo; one of a different shape is stretched
 of a single photo works the same way, so give it the camera's shape too. On a collage it is stretched to the whole
 canvas, so give it the canvas's shape.
 
-**Multi-frame types** write an extra file next to the picture, with the same name
-(`2026-10-27-14-03-11_pibooth.gif`):
+**Multi-frame types** produce a GIF, WebP or MP4:
 
 | type | options | output |
 |---|---|---|
@@ -92,9 +91,12 @@ canvas, so give it the canvas's shape.
 | `wigglegram` | `frame_ms`, `align`, `size`, `format` | aligned ping-pong GIF/WebP |
 | `video` | `fps`, `frame_s`, `fade_s`, `size` | MP4 slideshow with cross-fades |
 
-The still picture pibooth shows and prints for these types is the template's layout (or the first capture).
-On the print, finish and wait screens the frames are played as a loop (the saved `.jpg` is still what is
-printed).
+GIF templates save the animation as the final picture with a `.gif` extension. If pibooth-gallery
+is installed, it creates a first-frame thumbnail with the same extension (for example,
+`2026-10-27-14-03-11_pibooth_thumb.gif`). Pibooth's raw captures are stored separately.
+WebP and MP4 templates also save a JPEG using the template's layout (or the first capture).
+The print, finish and wait screens play the frames in a loop. Pibooth uses the final picture
+file for print jobs.
 
 ## Text
 

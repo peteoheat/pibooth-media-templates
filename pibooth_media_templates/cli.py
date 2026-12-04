@@ -16,7 +16,7 @@ from PIL import Image, ImageOps
 
 from .model import load_template, load_templates, TemplateError, MULTI_FRAME_TYPES
 from .render import BackgroundReplacer, render, parse_paper
-from .media import generate_media
+from .media import generate_media, outputs_gif
 from .examples import write_examples
 
 DEFAULT_FOLDER = osp.join('~', '.config', 'pibooth', 'media_templates')
@@ -74,8 +74,9 @@ def cmd_preview(args):
         print("ERROR", ex)
         return 1
     final, processed = render(template, images, replacer, footer_texts=footer, paper=paper)
-    final.save(stem + '.jpg', quality=92, **({'dpi': (paper.dpi, paper.dpi)} if paper else {}))
-    print("saved", stem + '.jpg')
+    if not outputs_gif(template):
+        final.save(stem + '.jpg', quality=92, **({'dpi': (paper.dpi, paper.dpi)} if paper else {}))
+        print("saved", stem + '.jpg')
     if template.type in MULTI_FRAME_TYPES:
         print("saved", generate_media(template, processed, stem))
     return 0
