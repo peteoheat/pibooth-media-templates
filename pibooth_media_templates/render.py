@@ -206,10 +206,17 @@ def default_context(template, when=None, count=None):
     return {'date': _Date(*fields), 'time': _Time(*fields), 'name': template.name, 'count': count}
 
 
-def draw_texts(image, template, context):
-    """The template's own ``texts`` (photobooth-app style), placed against the size of ``image``."""
+def draw_texts(image, template, context, footer_texts=()):
+    """The template's own ``texts`` (photobooth-app style), placed against the size of ``image``.
+
+    :param footer_texts: pibooth's footer texts, for the items that place one
+    """
     width, height = image.size
     for item in template.texts:
+        if item.footer:
+            if template.footer['mode'] != 'off' and item.footer <= len(footer_texts):
+                _draw_footer_item(image, item, footer_texts[item.footer - 1])
+            continue
         try:
             text = item.text.format(**context)
         except (KeyError, IndexError, ValueError, AttributeError):
@@ -226,6 +233,18 @@ def draw_texts(image, template, context):
             font = _fitted_font(text, item.font, box_w, box_h)
         if box_w > 0 and box_h > 0:
             _draw_in_box(image, text, font, item.color, item.align, (x, y, box_w, box_h), item.rotation)
+
+
+def _draw_footer_item(image, item, footer_text):
+    """One of pibooth's footer texts in the box a template gives it."""
+    text, font_name, color, align = footer_text
+    width, height = image.size
+    x, y = resolve(item.x, width), resolve(item.y, height)
+    box_w = resolve(item.width, width) if item.width is not None else max(1, width - x)
+    box_h = resolve(item.height, height)
+    if text and text.strip() and box_w > 0 and box_h > 0:
+        font = _fitted_font(text, font_name, box_w, box_h)
+        _draw_in_box(image, text, font, color, align, (x, y, box_w, box_h), item.rotation)
 
 
 # --------------------------------------------------------------------------
@@ -313,7 +332,9 @@ def compose(template, processed, context=None, footer_texts=(), paper=None):
     """
     context = context or default_context(template)
     footer = [t for t in footer_texts if t[0] is not None]
-    mode = footer_mode(template) if any(t[0].strip() for t in footer) else 'off'
+    mode = 'off'
+    if not template.places_footer and any(t[0].strip() for t in footer):
+        mode = footer_mode(template)
     band = 0
 
     if template.native:
@@ -363,7 +384,7 @@ def compose(template, processed, context=None, footer_texts=(), paper=None):
     if mode != 'off':
         draw_footer(image, template, footer, band)
     if template.texts:
-        draw_texts(image, template, context)
+        draw_texts(image, template, context, footer)
     return image
 
 

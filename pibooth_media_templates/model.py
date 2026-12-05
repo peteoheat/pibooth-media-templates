@@ -77,10 +77,14 @@ class TextItem(object):
     """A text drawn on the finished picture. ``x``, ``y``, ``width`` and
     ``height`` are kept as written (pixels, or floats from 0 to 1 for a fraction
     of the picture) and resolved against the real picture size when drawn, so a
-    template needs no fixed size to place text."""
+    template needs no fixed size to place text.
 
-    def __init__(self, text, x, y, width, height, color, font, align, rotation, font_size):
+    With ``footer`` set (1 or 2) the box receives pibooth's [PICTURE] footer text
+    of that number, and takes its font, colour and alignment from pibooth too."""
+
+    def __init__(self, text, x, y, width, height, color, font, align, rotation, font_size, footer=None):
         self.text = text
+        self.footer = footer
         self.x, self.y, self.width, self.height = x, y, width, height
         self.color = color
         self.font = font
@@ -253,9 +257,12 @@ class Template(object):
                     self._path(data.get('overlay')))
 
     def _text(self, index, data):
-        if not isinstance(data, dict) or 'text' not in data:
-            raise TemplateError("text {} needs a 'text' entry".format(index + 1))
+        if not isinstance(data, dict) or ('text' not in data and 'footer' not in data):
+            raise TemplateError("text {} needs a 'text' or 'footer' entry".format(index + 1))
         what = "text {}".format(index + 1)
+        footer = data.get('footer')
+        if footer is not None and (isinstance(footer, bool) or footer not in (1, 2)):
+            raise TemplateError("{}: footer must be 1 or 2".format(what))
         align = str(data.get('align', 'center')).lower()
         if align not in ('left', 'center', 'right'):
             raise TemplateError("{}: align must be left, center or right".format(what))
@@ -265,9 +272,9 @@ class Template(object):
         for key in ('x', 'y', 'w', 'h'):
             if key in data:
                 _dim(data[key], 100, "{} {}".format(what, key))  # Fail now on a non-number
-        return TextItem(str(data['text']), data.get('x', 0.0), data.get('y', 0.9), data.get('w'),
+        return TextItem(str(data.get('text', '')), data.get('x', 0.0), data.get('y', 0.9), data.get('w'),
                         data.get('h', 0.08), _color(data.get('color', '#000000'), what), data.get('font'),
-                        align, float(data.get('rotation', 0)), font_size)
+                        align, float(data.get('rotation', 0)), font_size, footer)
 
     def _footer(self, value):
         """The ``footer`` setting: where pibooth's [PICTURE] footer texts go.
@@ -287,6 +294,11 @@ class Template(object):
             if key in value:
                 _dim(value[key], 100, "footer " + key)
         return {'mode': mode, 'height': value.get('height'), 'margin': value.get('margin')}
+
+    @property
+    def places_footer(self):
+        """True when the template's texts say where pibooth's footer texts go."""
+        return any(item.footer for item in self.texts)
 
     @property
     def has_preset(self):

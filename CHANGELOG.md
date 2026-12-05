@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+* New example sets matching pibooth-picture-template's `fancy.xml` and `pibooth.xml`:
+  `pibooth-media-templates init --set fancy` (or `pibooth`).
+* A template's `texts` can place pibooth's footer texts with `footer: 1` or `footer: 2`.
+
 ## 0.1.12
 
 * GIF animation and wigglegram templates save the GIF as the final picture, without a companion JPEG.

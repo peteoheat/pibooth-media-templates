@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Command line tools to build and test templates away from the booth.
 
-    pibooth-media-templates init [FOLDER]
+    pibooth-media-templates init [FOLDER] [--set fancy|pibooth]
     pibooth-media-templates check [FOLDER]
     pibooth-media-templates preview TEMPLATE PHOTO [PHOTO ...] [-o OUT_DIR] [--no-background]
 """
@@ -18,6 +18,7 @@ from .model import load_template, load_templates, TemplateError, MULTI_FRAME_TYP
 from .render import BackgroundReplacer, render, parse_paper
 from .media import generate_media, outputs_gif
 from .examples import write_examples
+from .picture_template import SETS, write_set
 
 DEFAULT_FOLDER = osp.join('~', '.config', 'pibooth', 'media_templates')
 
@@ -28,7 +29,10 @@ def _folder(value):
 
 def cmd_init(args):
     folder = _folder(args.folder)
-    made = write_examples(folder, overwrite=args.force)
+    if args.set:
+        made = [path for name in args.set for path in write_set(folder, name, overwrite=args.force)]
+    else:
+        made = write_examples(folder, overwrite=args.force)
     for path in made:
         print("created", path)
     print("{} example template(s) in {}".format(len(made), folder))
@@ -91,6 +95,8 @@ def main(argv=None):
     init = sub.add_parser('init', help="write the example templates")
     init.add_argument('folder', nargs='?', help="default: " + DEFAULT_FOLDER)
     init.add_argument('--force', action='store_true', help="overwrite existing examples")
+    init.add_argument('--set', action='append', choices=sorted(SETS),
+                      help="write the pibooth-picture-template layouts instead (can be given twice)")
     init.set_defaults(func=cmd_init)
 
     check = sub.add_parser('check', help="validate every template of a folder")

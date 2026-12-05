@@ -142,10 +142,39 @@ fitted to its box; with it, the text is that many pixels tall and `w`/`h` only p
 name or a font file path. Placeholders: `{date}` and `{time}` (as photobooth-app, locale format, or
 `{date:%d %B %Y}`), `{name}` (the template) and pibooth's `{count}`.
 
+Instead of `text`, an item may say `footer: 1` or `footer: 2` to place pibooth's `footer_text1` or `footer_text2` in that
+box (`x`, `y`, `w`, `h`, `rotation`), with the `[PICTURE]` font, colour and alignment. A template that does this gets
+no automatic footer band, so a footer it does not place is not drawn.
+
+## Coming from pibooth-picture-template
+
+The layouts of [pibooth-picture-template](https://github.com/pibooth/pibooth-picture-template) are available as
+examples. They are not installed on first start; add the set you used:
+
+```bash
+pibooth-media-templates init --set fancy      # fancy.xml, the one pibooth-picture-template installs
+pibooth-media-templates init --set pibooth    # pibooth.xml, the standard pibooth layout
+```
+
+Then restart pibooth. Each set is 8 templates (1 to 4 captures, portrait and landscape), named like
+`Fancy 3 Portrait`, in folders like `fancy_3_portrait`. They are 4 x 6 inch pictures at 600 dpi.
+
+* **Choosing.** pibooth-picture-template picked the page from the number of captures and the orientation. Here each
+  page is its own tile, so delete the folders you do not want (or set `enabled: false`). The nine standard examples
+  can be removed the same way.
+* **Footer texts** keep coming from `[PICTURE]` `footer_text1`/`footer_text2`, `text_fonts`, `text_colors` and
+  `text_alignments`; the template's `texts` say where each goes (`footer: 1`, `footer: 2`).
+* **Backgrounds and overlays.** `[PICTURE]` `backgrounds` and `overlays` are not used. Set `canvas: {image: ...}` and
+  `overlay:` in the template instead.
+* **Your own XML** is not read. Copy the closest example and edit it: a Flowchart Maker position or size times 6
+  gives the pixels at 600 dpi, and `rotation` is the same number.
+* Remove the old plugin once you have moved: `pip uninstall pibooth-picture-template`.
+
 ## Command line
 
 ```bash
 pibooth-media-templates init [FOLDER]            # write the examples
+pibooth-media-templates init --set fancy         # write the pibooth-picture-template layouts
 pibooth-media-templates check [FOLDER]           # validate every template
 pibooth-media-templates preview TEMPLATE a.jpg b.jpg -o out/ [--no-background]
 ```
