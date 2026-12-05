@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.13
 
 * New example sets matching pibooth-picture-template's `fancy.xml` and `pibooth.xml`:
   `pibooth-media-templates init --set fancy` (or `pibooth`).
