@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.14
 
 * `init --set` now creates each set in its own sub-folder (`media_templates/fancy`, `media_templates/pibooth`);
   choose it with `[MEDIA_TEMPLATES] templates_path`.

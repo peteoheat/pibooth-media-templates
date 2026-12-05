@@ -45,7 +45,7 @@ from .media import generate_media, media_frames, frame_delay, media_stem, output
 from .ui import TemplateBar
 from .examples import write_examples
 
-__version__ = "0.1.13"
+__version__ = "0.1.14"
 
 SECTION = 'MEDIA_TEMPLATES'
 
