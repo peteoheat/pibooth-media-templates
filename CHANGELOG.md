@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.15
+
+* The standard examples are created in `media_templates/examples`, by `init` and on a new installation (the new
+  default `templates_path`). An existing `pibooth.cfg` keeps its setting.
+* `check` without a folder checks every sub-folder of `media_templates`.
+
 ## 0.1.14
 
 * `init --set` now creates each set in its own sub-folder (`media_templates/fancy`, `media_templates/pibooth`);

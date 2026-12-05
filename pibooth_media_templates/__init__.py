@@ -45,7 +45,7 @@ from .media import generate_media, media_frames, frame_delay, media_stem, output
 from .ui import TemplateBar
 from .examples import write_examples
 
-__version__ = "0.1.14"
+__version__ = "0.1.15"
 
 SECTION = 'MEDIA_TEMPLATES'
 
@@ -237,7 +237,7 @@ def pibooth_configure(cfg):
     cfg.add_option(SECTION, 'enabled', True,
                    "Offer media templates (single, collage, animation, video, wigglegram) on the wait screen",
                    "Enable media templates", ['True', 'False'])
-    cfg.add_option(SECTION, 'templates_path', '~/.config/pibooth/media_templates',
+    cfg.add_option(SECTION, 'templates_path', '~/.config/pibooth/media_templates/examples',
                    "Folder of templates: one YAML file or one sub-folder with a template.yaml per template. "
                    "Examples are created there on first start")
     cfg.add_option(SECTION, 'disabled', '',

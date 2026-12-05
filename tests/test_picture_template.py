@@ -48,3 +48,10 @@ def test_footer_number_is_checked(tmp_path):
     path.write_text("texts: [{footer: 3}]\n", encoding='utf-8')
     with pytest.raises(TemplateError):
         load_template(str(path))
+
+
+def test_init_writes_the_examples_in_a_sub_folder(tmp_path):
+    assert main(['init', str(tmp_path)]) == 0
+    assert [p.name for p in tmp_path.iterdir()] == ['examples']
+    templates, errors = load_templates(str(tmp_path / 'examples'))
+    assert len(templates) == 10 and not errors

@@ -16,8 +16,9 @@ sudo apt install ffmpeg             # optional: H.264 video templates
 sudo apt install python3-opencv     # optional: wigglegram alignment (or: pip install opencv-python-headless)
 ```
 
-On first start nine example templates are written to `~/.config/pibooth/media_templates/`. Run
-`pibooth-media-templates init` to (re)create them, or copy one and edit it.
+On first start ten example templates are written to `~/.config/pibooth/media_templates/examples`, the default
+`templates_path`. Run `pibooth-media-templates init` to create them, or copy one and edit it. If you installed an
+earlier version, your `pibooth.cfg` keeps its `templates_path` and your templates stay where they are.
 
 ## Using it
 
@@ -180,7 +181,7 @@ The same works for your own sets, such as one folder per event. Each set is 8 te
 ## Command line
 
 ```bash
-pibooth-media-templates init [FOLDER]            # write the examples
+pibooth-media-templates init [FOLDER]            # write the examples in FOLDER/examples
 pibooth-media-templates init --set fancy         # write the pibooth-picture-template layouts
 pibooth-media-templates check [FOLDER]           # validate every template
 pibooth-media-templates preview TEMPLATE a.jpg b.jpg -o out/ [--no-background]

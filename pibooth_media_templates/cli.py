@@ -14,7 +14,7 @@ import logging
 
 from PIL import Image, ImageOps
 
-from .model import load_template, load_templates, TemplateError, MULTI_FRAME_TYPES
+from .model import load_template, load_templates, TemplateError, MULTI_FRAME_TYPES, TEMPLATE_FILE
 from .render import BackgroundReplacer, render, parse_paper
 from .media import generate_media, outputs_gif
 from .examples import write_examples
@@ -37,6 +37,7 @@ def cmd_init(args):
             print("{} template(s) of the '{}' set created; to use them set [MEDIA_TEMPLATES] templates_path = {}"
                   .format(len(made), name, osp.join(folder, name)))
         return 0
+    folder = osp.join(folder, 'examples')
     made = write_examples(folder, overwrite=args.force)
     for path in made:
         print("created", path)
@@ -45,15 +46,23 @@ def cmd_init(args):
 
 
 def cmd_check(args):
-    folder = _folder(args.folder)
-    templates, errors = load_templates(folder)
+    root = _folder(args.folder)
+    folders = [root]
+    if not args.folder and osp.isdir(root):  # templates are grouped in sub-folders: check them all
+        folders += [path for path in (osp.join(root, name) for name in sorted(os.listdir(root)))
+                    if osp.isdir(path) and not osp.isfile(osp.join(path, TEMPLATE_FILE))]
+    templates, errors = [], []
+    for folder in folders:
+        found, failed = load_templates(folder)
+        templates += found
+        errors += failed
     for template in templates:
         print("ok    {:<20} {:<11} {} capture(s){}".format(
             template.name, template.type, template.captures,
             ", replaces background" if template.needs_matting else ""))
     for error in errors:
         print("ERROR", error)
-    print("{} usable, {} with errors ({})".format(len(templates), len(errors), folder))
+    print("{} usable, {} with errors ({})".format(len(templates), len(errors), root))
     return 1 if errors else 0
 
 
@@ -97,7 +106,7 @@ def main(argv=None):
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest='command')
 
-    init = sub.add_parser('init', help="write the example templates")
+    init = sub.add_parser('init', help="write the example templates in an 'examples' sub-folder")
     init.add_argument('folder', nargs='?', help="default: " + DEFAULT_FOLDER)
     init.add_argument('--force', action='store_true', help="overwrite existing examples")
     init.add_argument('--set', action='append', choices=sorted(SETS),
