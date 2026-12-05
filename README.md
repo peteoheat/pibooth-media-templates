@@ -149,19 +149,26 @@ no automatic footer band, so a footer it does not place is not drawn.
 ## Coming from pibooth-picture-template
 
 The layouts of [pibooth-picture-template](https://github.com/pibooth/pibooth-picture-template) are available as
-examples. They are not installed on first start; add the set you used:
+examples. They are not installed on first start; create the set you used:
 
 ```bash
 pibooth-media-templates init --set fancy      # fancy.xml, the one pibooth-picture-template installs
 pibooth-media-templates init --set pibooth    # pibooth.xml, the standard pibooth layout
 ```
 
-Then restart pibooth. Each set is 8 templates (1 to 4 captures, portrait and landscape), named like
+Each set gets its own sub-folder, `~/.config/pibooth/media_templates/fancy` or `.../pibooth`. pibooth does not look
+in sub-folders, so point it at the set in `pibooth.cfg`, then restart:
+
+```ini
+[MEDIA_TEMPLATES]
+templates_path = ~/.config/pibooth/media_templates/fancy
+```
+
+The same works for your own sets, such as one folder per event. Each set is 8 templates (1 to 4 captures, portrait and landscape), named like
 `Fancy 3 Portrait`, in folders like `fancy_3_portrait`. They are 4 x 6 inch pictures at 600 dpi.
 
 * **Choosing.** pibooth-picture-template picked the page from the number of captures and the orientation. Here each
-  page is its own tile, so delete the folders you do not want (or set `enabled: false`). The nine standard examples
-  can be removed the same way.
+  page is its own tile, so delete the folders you do not want (or set `enabled: false`).
 * **Footer texts** keep coming from `[PICTURE]` `footer_text1`/`footer_text2`, `text_fonts`, `text_colors` and
   `text_alignments`; the template's `texts` say where each goes (`footer: 1`, `footer: 2`).
 * **Backgrounds and overlays.** `[PICTURE]` `backgrounds` and `overlays` are not used. Set `canvas: {image: ...}` and

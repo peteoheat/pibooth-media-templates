@@ -10,7 +10,7 @@ FOOTERS = [('Happy Birthday', None, (0, 255, 0), 'center'), ('Alexandra', None, 
 @pytest.mark.parametrize('name', ['fancy', 'pibooth'])
 def test_set_has_every_capture_count_and_orientation(tmp_path, name):
     assert main(['init', str(tmp_path), '--set', name]) == 0
-    templates, errors = load_templates(str(tmp_path))
+    templates, errors = load_templates(str(tmp_path / name))
     assert not errors
     assert sorted((t.captures, t.size) for t in templates) == sorted(
         (n, size) for n in (1, 2, 3, 4) for size in ((2400, 3600), (3600, 2400)))

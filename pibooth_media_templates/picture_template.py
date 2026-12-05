@@ -89,14 +89,14 @@ def template_yaml(set_name, orientation, captures):
 
 
 def write_set(folder, set_name, overwrite=False):
-    """Create the 8 templates of a set in ``folder``.
+    """Create the 8 templates of a set in the ``set_name`` sub-folder of ``folder``.
 
     :return: list of template folders written
     """
     made = []
     for orientation in ('portrait', 'landscape'):
         for captures in range(1, 5):
-            target = osp.join(folder, '{}_{}_{}'.format(set_name, captures, orientation))
+            target = osp.join(folder, set_name, '{}_{}_{}'.format(set_name, captures, orientation))
             path = osp.join(target, 'template.yaml')
             if osp.exists(path) and not overwrite:
                 continue

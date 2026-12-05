@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+* `init --set` now creates each set in its own sub-folder (`media_templates/fancy`, `media_templates/pibooth`);
+  choose it with `[MEDIA_TEMPLATES] templates_path`.
+
 ## 0.1.13
 
 * New example sets matching pibooth-picture-template's `fancy.xml` and `pibooth.xml`:

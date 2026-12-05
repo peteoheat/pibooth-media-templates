@@ -30,9 +30,14 @@ def _folder(value):
 def cmd_init(args):
     folder = _folder(args.folder)
     if args.set:
-        made = [path for name in args.set for path in write_set(folder, name, overwrite=args.force)]
-    else:
-        made = write_examples(folder, overwrite=args.force)
+        for name in args.set:
+            made = write_set(folder, name, overwrite=args.force)
+            for path in made:
+                print("created", path)
+            print("{} template(s) of the '{}' set created; to use them set [MEDIA_TEMPLATES] templates_path = {}"
+                  .format(len(made), name, osp.join(folder, name)))
+        return 0
+    made = write_examples(folder, overwrite=args.force)
     for path in made:
         print("created", path)
     print("{} example template(s) in {}".format(len(made), folder))
@@ -96,7 +101,8 @@ def main(argv=None):
     init.add_argument('folder', nargs='?', help="default: " + DEFAULT_FOLDER)
     init.add_argument('--force', action='store_true', help="overwrite existing examples")
     init.add_argument('--set', action='append', choices=sorted(SETS),
-                      help="write the pibooth-picture-template layouts instead (can be given twice)")
+                      help="write the pibooth-picture-template layouts instead, in a sub-folder named "
+                           "after the set (can be given twice)")
     init.set_defaults(func=cmd_init)
 
     check = sub.add_parser('check', help="validate every template of a folder")
